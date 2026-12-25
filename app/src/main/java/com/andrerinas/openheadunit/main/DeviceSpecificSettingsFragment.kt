@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.andrerinas.openheadunit.App
 import com.andrerinas.openheadunit.R
 import com.andrerinas.openheadunit.device.DeviceProfiles
 import com.andrerinas.openheadunit.device.DeviceSpecificHeadUnitSettings
@@ -62,7 +63,7 @@ class DeviceSpecificSettingsFragment : Fragment() {
                 MaterialAlertDialogBuilder(requireContext(), R.style.DarkAlertDialog)
                     .setTitle(R.string.device_specific_head_unit_model)
                     .setSingleChoiceItems(labels, profiles.indexOf(currentProfile)) { dialog, which ->
-                        deviceSettings.modelKey = profiles[which].id
+                        DeviceProfiles.select(profiles[which], deviceSettings, App.provide(requireContext()).settings)
                         checkGeneration++
                         availability.clear()
                         checking.clear()

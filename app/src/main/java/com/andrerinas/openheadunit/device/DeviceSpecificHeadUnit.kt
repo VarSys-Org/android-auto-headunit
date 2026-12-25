@@ -41,7 +41,9 @@ data class DeviceHackDefinition(
 data class DeviceProfile(
     val id: String,
     val titleResId: Int,
-    val hacks: List<DeviceHackDefinition>
+    val hacks: List<DeviceHackDefinition>,
+    /** Android Auto density stored when the user picks this model: 0 is Automatic, null leaves the DPI setting alone. */
+    val dpi: Int? = null
 )
 
 object DeviceProfiles {
@@ -110,8 +112,17 @@ object DeviceProfiles {
                 scope = DeviceHackScope.SERVICE,
                 create = { context, video -> TengshiReverseCameraHack(video, TengshiMainUiReverseSource(context)) }
             ))
-        )
+        ),
+        // The panel size is read from the display, and Automatic picks the right density for it.
+        DeviceProfile("ola_s1", R.string.device_specific_model_ola_s1, emptyList(), dpi = 0)
     )
+
+    /** Stores the picked model and its density. Picking the current model again keeps a DPI set by hand. */
+    fun select(profile: DeviceProfile, deviceSettings: DeviceSpecificHeadUnitSettings, settings: Settings) {
+        if (profile.id == deviceSettings.modelKey) return
+        deviceSettings.modelKey = profile.id
+        profile.dpi?.let { settings.dpiPixelDensity = it }
+    }
 
     /** Whether [id] is on for the selected model. A key left on under another model reads false. */
     fun isHackOn(settings: DeviceSpecificHeadUnitSettings, id: String): Boolean =

@@ -11,6 +11,8 @@ import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.never
+import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
 class DeviceProfilesTest {
@@ -112,6 +114,22 @@ class DeviceProfilesTest {
         assertFalse(DeviceProfiles.isHackOn(settings, TengshiReverseCameraHack.ID))
         settings.modelKey = "adayo_haval"
         assertFalse(DeviceProfiles.isHackOn(settings, TengshiReverseCameraHack.ID))
+    }
+
+    @Test
+    fun `picking the Ola S1 returns the DPI to Automatic once and other models leave it alone`() {
+        val store = mutableMapOf<String, Any>()
+        val deviceSettings = settings(store)
+        val appSettings = mock<Settings>()
+        val ola = DeviceProfiles.all.single { it.id == "ola_s1" }
+
+        DeviceProfiles.select(DeviceProfiles.all.single { it.id == "lynk_co" }, deviceSettings, appSettings)
+        verify(appSettings, never()).dpiPixelDensity = any()
+
+        DeviceProfiles.select(ola, deviceSettings, appSettings)
+        DeviceProfiles.select(ola, deviceSettings, appSettings)
+        assertEquals("ola_s1", deviceSettings.modelKey)
+        verify(appSettings).dpiPixelDensity = 0
     }
 
     @Test
